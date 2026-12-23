@@ -1,100 +1,35 @@
-MunaK Event Centre
+# MunaK Event Centre
 
-A modern, responsive website developed for MunaK Event Centre, designed to showcase the venue, highlight its facilities, and make it easier for customers to discover and enquire about hosting events.
+Responsive Next.js site with a clickable booking and event-management prototype. Install dependencies with `npm install`, start locally with `npm run dev`, then visit `http://localhost:3000`. The prototype stores sample data in this browser only. It does not send bookings, charge money, or email anyone.
 
----
+## Client walkthrough access
 
-📌 About the Project
+- Customer portal: `/booking`. Continue with `ama@example.test` or enter another email. The prototype does not ask for or store customer passwords.
+- Venue workspace: `/admin`
+- Admin email: `manager@munak.test`
+- Admin password: `Garden2026!`
 
-MunaK Event Centre is an event venue located in Ablekuma New Town, Accra, Ghana.
+These credentials are only a local interface gate and are not secure authentication.
 
-This project aims to establish a professional online presence for the business, providing potential customers with essential information about the venue, its facilities, and available event services.
+## Reset prototype data
 
-🎯 Project Objectives
+From `/admin`, open `/admin?resetPrototype=1` and confirm **Reset data**. This removes the `munak-booking-prototype-v1` localStorage item and restores sample data on reload. Changes are isolated to the current browser profile.
 
-- Establish a professional online presence for MunaK Event Centre.
-- Showcase the venue, facilities, and event spaces.
-- Make customer enquiries and booking requests easier.
-- Provide a seamless browsing experience across different devices.
-- Improve the business's digital visibility.
+## Five-minute client demo
 
-✨ Features
+1. **0:00–0:40 — Start as a customer.** Open `/booking`, continue as Ama Mensah, and show the booking history and payment status.
+2. **0:40–1:25 — Request a space.** Choose “Book a space,” select a space/date and guest count, and submit. Try a date already occupied to show it is blocked.
+3. **1:25–2:25 — Review as venue staff.** Open `/admin`, sign in with the README credentials, show the overview/calendar, then approve the new request under Bookings.
+4. **2:25–3:05 — Record payment.** Under Payments, record a manual amount against the new confirmed booking. Return to `/booking` and show its updated status and payment history.
+5. **3:05–4:05 — Create and publish an event.** In the customer portal, open Tickets and submit a venue event suggestion. In Admin → Events, approve and publish it. Also show how staff can create an event with General and Hosted ticket types.
+6. **4:05–5:00 — Issue and validate a ticket.** Open the event page, choose a ticket and get a ticket ID. Open Admin → Check-in, enter the ticket ID, then enter it again to show duplicate entry is rejected.
 
-- Responsive and modern user interface.
-- Venue information and overview.
-- Event space and gallery showcase.
-- Contact and enquiry section.
-- User-friendly navigation.
-- Mobile-friendly design.
+The small QR graphic is illustrative; use the ticket ID in this prototype. Camera scanning and machine-readable QR generation are production additions.
 
-🛠️ Technology Stack
+## Project notes
 
-Technology| Purpose
-React / Next.js| Frontend development
-Tailwind CSS / CSS| Styling
-Node.js| Backend development (if applicable)
-MongoDB / Supabase| Database (if applicable)
-Vercel| Deployment
-
-🚀 Getting Started
-
-Follow these steps to run the project locally.
-
-Prerequisites
-
-- Node.js
-- npm
-- Git
-
-Installation
-
-1. Clone the repository
-
-git clone <repository-url>
-
-2. Navigate to the project directory
-
-cd munak-event-center
-
-3. Install dependencies
-
-npm install
-
-4. Start the development server
-
-npm run dev
-
-Open the local development URL displayed in your terminal.
-
-📂 Project Structure
-
-munak-event-center/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── pages/
-│   ├── styles/
-│   └── App.jsx
-├── package.json
-└── README.md
-
-The structure above is illustrative and should be adjusted to match the actual project.
-
-📍 Location
-
-MunaK Event Centre
-
-Ablekuma New Town, Accra, Ghana.
-
-📊 Project Status
-
-Status: Under Development
-
-👨‍💻 Development
-
-This project is part of an initiative focused on helping local businesses establish a stronger digital presence through modern, functional, and user-friendly web solutions.
-
----
-
-© 2026 MunaK Event Centre. All Rights Reserved.
+- All prototype persistence is in `app/booking/data.js`; replace that module's functions with API calls for a real backend.
+- The site sends no email and takes no payment. Booking/payment records and event ticketing are local sample data only.
+- `PHASE-2.md` and `CONTENT-NEEDED.md` record production requirements and made-up sample content.
+- Search engines are blocked through metadata and `robots.txt` while this prototype is in use.
+- Dependencies and production build could not be verified in this workspace because npm registry DNS/network access was unavailable in the prior check.
