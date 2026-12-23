@@ -1193,7 +1193,7 @@ p {
   }
 }
 
-/* Booking and venue management prototype screens */
+/* Booking and venue management screens */
 .booking-app,.admin-app,.public-event { max-width:1240px;margin:auto; }
 .app-heading { display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:34px; }
 .app-heading h1,.admin-login h1 { margin-bottom:0; }
