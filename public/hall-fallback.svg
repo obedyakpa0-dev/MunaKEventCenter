@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="Illustrated event hall">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#243b30"/><stop offset="1" stop-color="#101c17"/></linearGradient>
+    <linearGradient id="floor" x2="1" y2="1"><stop stop-color="#d9c9a8"/><stop offset="1" stop-color="#87765c"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#ffe2a2" stop-opacity=".6"/><stop offset="1" stop-color="#ffe2a2" stop-opacity="0"/></radialGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <ellipse cx="600" cy="380" rx="520" ry="360" fill="url(#light)"/>
+  <path d="M90 205 600 75l510 130v330L600 690 90 535Z" fill="url(#floor)" stroke="#e1d1ae" stroke-width="4"/>
+  <path d="M90 205 600 75v85L90 300Zm510-130 510 130v95L600 160Z" fill="#20372c"/>
+  <path d="M280 250h640v100H280z" fill="#26362c"/><path d="M280 250h640v18H280z" fill="#c6a96b"/>
+  <path d="M370 225h460v14H370z" fill="#ede5d4" opacity=".86"/>
+  <ellipse cx="600" cy="582" rx="400" ry="45" fill="#151813" opacity=".35" filter="url(#shadow)"/>
+  <g fill="#f1e8d6" stroke="#5c4936" stroke-width="8">
+    <ellipse cx="330" cy="390" rx="100" ry="40"/><ellipse cx="600" cy="390" rx="100" ry="40"/><ellipse cx="870" cy="390" rx="100" ry="40"/>
+    <ellipse cx="465" cy="505" rx="100" ry="40"/><ellipse cx="735" cy="505" rx="100" ry="40"/>
+  </g>
+  <g fill="#375344" stroke="#20352a" stroke-width="5">
+    <path d="m210 386 28-12 28 12v25l-28 12-28-12Zm180 0 28-12 28 12v25l-28 12-28-12Zm90 0 28-12 28 12v25l-28 12-28-12Zm180 0 28-12 28 12v25l-28 12-28-12Zm90 0 28-12 28 12v25l-28 12-28-12Z"/>
+  </g>
+  <g fill="#d3b16e"><circle cx="330" cy="385" r="12"/><circle cx="600" cy="385" r="12"/><circle cx="870" cy="385" r="12"/><circle cx="465" cy="500" r="12"/><circle cx="735" cy="500" r="12"/></g>
+</svg>

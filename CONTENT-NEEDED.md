@@ -42,3 +42,10 @@ The current copy avoids making unverified promises. Please provide or confirm th
 - [CLIENT: Confirm who checks availability and the response target/process; the website will not confirm dates.]
 - [CLIENT: Supply the production domain for `NEXT_PUBLIC_SITE_URL` and any Google Business Profile details.]
 - [CLIENT: Name the person approving copy, images and the final site.]
+
+
+## Landing page walkthrough
+
+- [CLIENT: Replace the current hero image with an approved, high-resolution photo of the MunaK hall.]
+- [CLIENT: Confirm the hall features, furniture and setup options shown in the illustrative Wedding, Conference and Party floor plans.]
+- [CLIENT: Confirm the event types and whether the floor-plan scenes accurately reflect the venue.]
