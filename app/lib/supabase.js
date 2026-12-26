@@ -19,6 +19,10 @@ const protectedApiPath = (path) => ['/api/admin/', '/api/bookings', '/api/my/', 
 export async function apiRequest(path, options = {}) {
   const headers = new Headers(options.headers || {});
   if (options.body !== undefined) headers.set('content-type', 'application/json');
+  const send = async () => {
+    try { return await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' }); }
+    catch (cause) { throw new Error('The venue service could not be reached. Check your connection and try again.', { cause }); }
+  };
   const requiresSession = protectedApiPath(path);
   let auth;
   try {
@@ -30,7 +34,7 @@ export async function apiRequest(path, options = {}) {
   } catch (error) {
     if (requiresSession) throw error;
   }
-  let response = await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' });
+  let response = await send();
   if (response.status === 401 && requiresSession && auth) {
     const { data, error } = await auth.refreshSession();
     if (error || !data?.session?.access_token) {
@@ -39,7 +43,7 @@ export async function apiRequest(path, options = {}) {
       throw new Error('Your session expired. Please sign in again.');
     }
     headers.set('authorization', `Bearer ${data.session.access_token}`);
-    response = await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' });
+    response = await send();
     if (response.status === 401) {
       const { error: clearError } = await auth.signOut({ scope: 'local' });
       if (clearError) throw new Error(`Your session is no longer valid. Please sign in again. ${clearError.message}`);

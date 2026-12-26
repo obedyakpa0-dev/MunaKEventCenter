@@ -9,6 +9,12 @@ const money = (amount) => `GH₵ ${Number(amount || 0).toLocaleString()}`;
 const dateText = (value) => value ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Choose a date';
 const titleStatus = (value) => value ? value[0].toUpperCase() + value.slice(1) : '';
 function Badge({ children }) { return <span className={`status-pill ${String(children).toLowerCase().replaceAll(' ', '-')}`}>{children}</span>; }
+function sessionErrorMessage(reason) {
+  const message = String(reason?.message || '').toLowerCase();
+  if (message.includes('next_public_supabase')) return 'Sign-in is not configured for this site. Please contact the venue.';
+  if (message.includes('network') || message.includes('fetch')) return 'The account service could not be reached. Check your connection and try again.';
+  return 'Your account session could not be restored. Reload the page or try signing in again.';
+}
 function useSession() {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
@@ -21,18 +27,31 @@ function useSession() {
       supabase.auth.getSession().then(({ data, error: sessionError }) => {
         if (sessionError) throw sessionError;
         if (alive) { setUser(data.session?.user || null); setReady(true); }
-      }).catch((reason) => { if (alive) { setError(reason.message || 'Could not restore your account session.'); setReady(true); } });
+      }).catch((reason) => { if (alive) { setError(sessionErrorMessage(reason)); setReady(true); } });
       ({ data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { if (alive) { setUser(session?.user || null); setError(''); } }));
-    } catch (reason) { setError(reason.message || 'Account service is unavailable.'); setReady(true); }
+    } catch (reason) { setError(sessionErrorMessage(reason)); setReady(true); }
     return () => { alive = false; subscription?.unsubscribe(); };
   }, []);
   return { user, ready, error };
 }
+function authErrorMessage(reason, mode) {
+  const message = String(reason?.message || '').toLowerCase();
+  if (message.includes('next_public_supabase')) return 'Sign-in is not configured for this site. Please contact the venue.';
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return 'You appear to be offline. Check your connection and try again.';
+  if (reason?.status === 429 || message.includes('too many requests')) return 'There have been too many attempts. Wait a moment, then try again.';
+  if (message.includes('invalid login credentials') || reason?.code === 'invalid_credentials') return 'That email and password combination was not recognized.';
+  if (message.includes('email not confirmed')) return 'Confirm your email address before signing in.';
+  if (mode === 'signup' && (message.includes('already registered') || message.includes('already exists'))) return 'An account with this email address already exists. Sign in instead.';
+  if (reason?.status >= 500 || message.includes('network') || message.includes('fetch')) return 'The account service could not be reached. Check your connection and try again.';
+  return mode === 'signup' ? 'Your account could not be created. Check the details and try again.' : 'You could not be signed in. Check your details and try again.';
+}
+
 function AuthForm({ admin = false, sessionError = '' }) {
   const [mode, setMode] = useState('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
   async function submit(event) {
@@ -47,17 +66,17 @@ function AuthForm({ admin = false, sessionError = '' }) {
       if (result.error) throw result.error;
       if (mode === 'signup' && !result.data.session) setFeedback({ type: 'success', message: 'Check your email to confirm your account, then sign in here.' });
       else setFeedback({ type: 'success', message: admin ? 'Signed in. Loading venue workspace…' : `Welcome, ${result.data.user?.user_metadata?.full_name || result.data.user?.email || 'back'}.` });
-    } catch (reason) { setFeedback({ type: 'error', message: reason.message || 'Sign in failed. Check your details and try again.' }); }
+    } catch (reason) { setFeedback({ type: 'error', message: authErrorMessage(reason, mode) }); }
     finally { setBusy(false); }
   }
-  return <form className="panel form" onSubmit={submit} onChange={() => feedback?.type === 'error' && setFeedback(null)} aria-busy={busy}>
+  return <form className={`${admin ? 'admin-auth-form' : 'panel'} form`} onSubmit={submit} onChange={() => feedback?.type === 'error' && setFeedback(null)} aria-busy={busy}>
     <p className="eyebrow">{admin ? 'Venue management' : 'Customer account'}</p>
-    <h2>{mode === 'signin' ? 'Sign in to ' : 'Create your '}<em>{admin ? 'the workspace.' : 'your account.'}</em></h2>
+    <h2 id={admin ? 'workspace-auth-title' : undefined}>{mode === 'signin' ? 'Sign in to ' : 'Create your '}<em>{admin ? 'the workspace.' : 'your account.'}</em></h2>
     {sessionError && <Feedback type="error" message={sessionError} />}
     <p className="required-legend"><span aria-hidden="true">*</span> Required</p>
     {mode === 'signup' && <label><span>Your name <span className="required-mark" aria-hidden="true">*</span></span><input autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} /></label>}
-    <label><span>Email address <span className="required-mark" aria-hidden="true">*</span></span><input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-    <label><span>Password <span className="required-mark" aria-hidden="true">*</span></span><input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength="8" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+    <label><span>Email address <span className="required-mark" aria-hidden="true">*</span></span><input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+    <div className="password-field"><label htmlFor={admin ? 'admin-password' : 'customer-password'}><span>Password <span className="required-mark" aria-hidden="true">*</span></span></label><span className="password-control"><input id={admin ? 'admin-password' : 'customer-password'} type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength="8" required value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)} disabled={busy}>{showPassword ? 'Hide' : 'Show'}</button></span></div>
     <button type="submit" className="button button-dark" disabled={busy} aria-busy={busy}>{busy && <Spinner label="Signing in" />}{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in ↗' : 'Create account ↗'}</button>
     {!admin && <button type="button" className="text-button" disabled={busy} onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setFeedback(null); }}>{mode === 'signin' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>}
     {feedback && <Feedback type={feedback.type} message={feedback.message} />}
@@ -309,10 +328,21 @@ export function AdminApp() {
     if (confirmation.kind === 'booking') await updateStatus(confirmation.id, confirmation.status);
     else await reviewRequest(confirmation.id, confirmation.status);
   }
-  if (!ready) return <section className="section admin-login"><LoadingState label="Checking your account…" /></section>;
-  if (!user) return <section className="section admin-login"><h1>Admin <em>sign in.</em></h1>{feedback && <Feedback type={feedback.type} message={feedback.message} />}<AuthForm admin sessionError={sessionError} /></section>;
-  if (loading && !data) return <section className="section admin-login"><LoadingState label="Loading venue workspace…" /></section>;
-  if (!data) return <section className="section admin-login"><Feedback type="error" message={loadError || 'The venue workspace is unavailable.'} /><button type="button" className="button button-outline" onClick={load} disabled={loading}>{loading ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry connection'}</button><button type="button" className="text-button" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Log out'}</button></section>;
+  if (!ready) return <section className="admin-login admin-login-state"><LoadingState label="Checking your account…" /></section>;
+  if (!user) return <section className="admin-login" aria-labelledby="admin-login-title">
+    <div className="admin-login-intro">
+      <a className="admin-login-brand" href="/" aria-label="MunaK Event Centre home"><span className="admin-brand-mark">M</span><span><b>MunaK</b><small>EVENT CENTRE</small></span></a>
+      <div><p className="eyebrow">Venue management</p><h1 id="admin-login-title">A clearer view of <em>what’s next.</em></h1><p>Review booking requests, event dates and venue activity in one focused workspace.</p></div>
+      <a className="admin-login-return" href="/">← Back to MunaK Event Centre</a>
+    </div>
+    <div className="admin-login-form-area">
+      {feedback && <Feedback type={feedback.type} message={feedback.message} />}
+      <AuthForm admin sessionError={sessionError} />
+      <p className="admin-login-note">This workspace is for authorized venue managers.</p>
+    </div>
+  </section>;
+  if (loading && !data) return <section className="admin-login admin-login-state"><LoadingState label="Loading venue workspace…" /></section>;
+  if (!data) return <section className="admin-login admin-login-state"><Feedback type="error" message={loadError || 'The venue workspace is unavailable.'} /><div className="admin-login-state-actions"><button type="button" className="button button-outline" onClick={load} disabled={loading}>{loading ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry connection'}</button><button type="button" className="text-button" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Log out'}</button></div></section>;
   const payments = data.payments, spaces = data.spaces, events = data.events;
   const bookings = data.bookings.map((row) => mapBooking({ ...row, payments: payments.filter((payment) => payment.booking_id === row.id) }));
   const pending = bookings.filter((booking) => booking.status === 'Pending');
