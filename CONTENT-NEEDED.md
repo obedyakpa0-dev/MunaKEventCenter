@@ -1,51 +1,29 @@
-# Content needed from MunaK Event Centre
+﻿# Public venue information and remaining confirmations
 
-The current copy avoids making unverified promises. Please provide or confirm these items before launch.
+The public pages now use details found in venue listings and visitor reviews. These sources do not replace management confirmation, so unpublished operational details remain clearly identified on the site.
 
-## Prototype sample content to replace
+## Public information added to the site
 
-- [CLIENT: Replace sample spaces “Garden Pavilion”, “Grand Hall” and “Terrace Room”, their capacities (180, 320 and 90), descriptions and availability dates with verified venue records.]
-- [CLIENT: Replace sample customer names, emails, booking types, booking IDs, dates, guest counts, booking statuses and amounts. All are invented for the prototype.]
-- [CLIENT: Replace sample event “MunaK Garden Showcase”, date, description, ticket categories, prices and limits. These are fictional.]
-- [CLIENT: Replace sample payment references, amounts, dates and payment methods. They are fictional and do not represent money received.]
-- [CLIENT: Confirm whether customer-submitted event suggestions and ticket sales should be supported, and supply the actual review and refund rules.]
+- Venue name: MunaK Event Centre.
+- Listed address: Ablekuma Abase Road, Ablekuma New Town, Accra, Ghana.
+- Map coordinates supplied in the [Yandex Maps venue listing](https://yandex.com/maps/org/munak_event_centre/67684976220/?ll=-0.322976%2C5.617717&z=13): 5.617717, -0.322976.
+- Public directory categories include event venue and garden. Visitor reviews mention a lawn and events such as weddings and anniversaries.
+- One third-party directory shows 4.3/5 based on 90 Google reviews. Ratings and review counts can change.
+- A public listing reports a wheelchair accessible entrance and car park. Older visitor reviews also report difficult road access and limited parking; current conditions need confirmation.
+- The home walkthrough, home, about, contact, services and FAQ pages use the available venue details and identify details that were not found publicly.
 
-## Business and brand
+Sources: [Yandex Maps listing](https://yandex.com/maps/org/munak_event_centre/67684976220/?ll=-0.322976%2C5.617717&z=13), [venue listing and reviews](https://www.top-rated.online/cities/Ablekuma/place/p/8892951/MunaK%2BEvent%2BCentre), [additional address listing](https://celebrations.tortoisepath.com/service/munak-event-centre/).
 
-- [CLIENT: Confirm official name spelling, capitalization, logo and brand colours/fonts.]
-- [CLIENT: Provide an approved short introduction, business story, mission, vision and hosting approach.]
-- [CLIENT: Confirm the full venue address and share a Google Maps pin.]
-- [CLIENT: Supply opening/contact hours and the preferred customer contact process.]
+## Details not found or not verified online
 
-## Spaces, services and rules
+- Business history, owner-approved introduction, mission, vision and hosting approach.
+- Phone or WhatsApp number, monitored email, opening hours and official social profiles.
+- Indoor room names, current outdoor setup options, layouts and capacities.
+- Current accepted event types, viewing arrangements, included facilities and supplier rules.
+- Catering, decoration, sound, packages, prices, deposits and cancellation or venue-use policies.
+- Current parking and road conditions. Public sources conflict on parking and mention road access concerns.
+- Approved venue and team photos, image permissions and approved testimonials.
+- Privacy contact, retention period, access/deletion process and who receives production enquiries.
+- Verified hall features and layouts for the 3D walkthrough and floor-plan scenes.
 
-- [CLIENT: List each bookable indoor/outdoor space, intended uses, layouts and verified capacities.]
-- [CLIENT: Confirm included facilities, parking, access, accessibility and visitor arrangements.]
-- [CLIENT: Confirm whether viewings are offered and how to arrange one.]
-- [CLIENT: Confirm accepted event types and any events not hosted.]
-- [CLIENT: Confirm catering, decoration, sound, packages, external supplier rules and what each service includes.]
-- [CLIENT: Supply approved booking, deposit, cancellation, setup/cleanup and venue-use rules.]
-- [CLIENT: Provide current approved prices only if they should be published.]
-
-## Photos, testimonials and contact
-
-- [CLIENT: Provide original high-resolution venue exterior/interior, space, garden and setup photos, with permission to publish.]
-- [CLIENT: Confirm guest photo permissions; provide approved team photos or video if wanted.]
-- [CLIENT: Provide genuine customer reviews and written permission if testimonials should appear.]
-- [CLIENT: Provide verified phone and WhatsApp number in international format, monitored email, and official social URLs.]
-
-## Booking service and privacy
-
-- [CLIENT: Define production booking request notifications and configure an approved email service and recipient.]
-- [CLIENT: Provide the WhatsApp number if a WhatsApp contact option is wanted.]
-- [CLIENT: Approve who receives requests, how long details are kept, access/deletion contact, and final privacy notice wording.]
-- [CLIENT: Confirm who checks availability and the response target/process; the website will not confirm dates.]
-- [CLIENT: Supply the production domain for `NEXT_PUBLIC_SITE_URL` and any Google Business Profile details.]
-- [CLIENT: Name the person approving copy, images and the final site.]
-
-
-## Landing page walkthrough
-
-- [CLIENT: Replace the current hero image with an approved, high-resolution photo of the MunaK hall.]
-- [CLIENT: Confirm the hall features, furniture and setup options shown in the illustrative Wedding, Conference and Party floor plans.]
-- [CLIENT: Confirm the event types and whether the floor-plan scenes accurately reflect the venue.]
+Do not replace these gaps with guessed business information. The website tells visitors to ask through its enquiry form where details are not published.

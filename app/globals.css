@@ -695,43 +695,34 @@ p {
 .map-panel {
   min-height:345px;
   background:#e4e3d6;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:25px
+  overflow:hidden
 }
-.map-pin {
-  width:42px;
-  height:42px;
-  border-radius:50% 50% 50% 0;
-  transform:rotate(-45deg);
-  display:grid;
-  place-items:center;
-  background:var(--forest);
-  color:white;
-  font:italic 20px var(--serif);
-  margin-bottom:18px
+.contact-map {
+  display:block;
+  width:100%;
+  height:345px;
+  border:0
 }
-.map-pin+ b,.map-panel p,.map-panel>a,.map-panel small {
-  transform:none
+.map-caption {
+  padding:18px 22px 20px;
+  text-align:center
 }
-.map-panel p {
+.map-caption p {
   font-size:11px;
   color:#5e6057;
   margin:7px
 }
-.map-panel>a {
+.map-caption>a {
   font-size:10px;
   font-weight:700;
   text-decoration:underline
 }
-.map-panel small {
+.map-caption small {
+  display:block;
   font-size:8px;
   color:#61645a;
-  max-width:250px;
-  margin-top:18px
+  max-width:320px;
+  margin:12px auto 0
 }
 .faq-list {
   max-width:800px;
@@ -1158,7 +1149,10 @@ p {
     flex-direction:column
   }
   .map-panel {
-    min-height:285px
+    min-height:0
+  }
+  .contact-map {
+    height:285px
   }
   .blueprint-controls {
     grid-template-columns:1fr
@@ -1320,7 +1314,8 @@ p:not(.eyebrow):not(.pending-copy) { font-size:16px; }
 .blueprint-preview-art span { font-size:12px;letter-spacing:.18em; }
 .home-faq { max-width:900px;margin:auto; }
 .home-location { display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center; }
-.home-map { min-height:260px;display:grid;place-items:center;background:#e4e3d6;color:#52634e;font-size:14px;font-weight:700;letter-spacing:.15em; }
+.home-map { min-height:260px;overflow:hidden;background:#e4e3d6; }
+.home-map iframe { display:block;width:100%;height:260px;border:0; }
 .privacy-page h2 { margin-top:44px; }
 @keyframes load-sweep { from { transform:translateX(-110%); } to { transform:translateX(285%); } }
 @media(max-width:850px) {

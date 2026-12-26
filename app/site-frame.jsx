@@ -24,7 +24,7 @@ export default function SiteFrame({ children }) {
       <nav id="nav" className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation"><a href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</a>{links.map(([label, href]) => <a key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>)}<a className="nav-cta" href="/booking">Book Now ↗</a></nav>
     </header>
     <main id="main">{children}</main>
-    <footer className="footer"><div className="footer-top"><a className="logo footer-logo" href="/"><span className="logo-mark">M</span><span><b>MunaK</b><small>EVENT CENTRE</small></span></a><p>A place for the moments<br/>that matter.</p><a className="button button-light" href="/booking">Book Now ↗</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MunaK Event Centre</span><span>Ablekuma New Town · Accra</span><a href="/contact">Map & directions</a><a href="/faq">FAQs</a><a href="/privacy">Privacy</a><a href="/contact">[CLIENT: Phone, email & socials]</a></div></footer>
+    <footer className="footer"><div className="footer-top"><a className="logo footer-logo" href="/"><span className="logo-mark">M</span><span><b>MunaK</b><small>EVENT CENTRE</small></span></a><p>A place for the moments<br/>that matter.</p><a className="button button-light" href="/booking">Book Now ↗</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MunaK Event Centre</span><span>Ablekuma Abase Rd · Ablekuma New Town · Accra</span><a href="/contact">Map & directions</a><a href="/faq">FAQs</a><a href="/privacy">Privacy</a><a href="/contact#enquiries">Send an enquiry</a></div></footer>
     <a className="mobile-sticky" href="/booking">Make an enquiry <span>↗</span></a>
   </div>;
 }
