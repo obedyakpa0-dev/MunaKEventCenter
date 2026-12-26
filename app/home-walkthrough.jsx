@@ -34,10 +34,11 @@ export default function HomeWalkthrough() {
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: '120px 0px' });
     observer.observe(root);
     let ticking = false;
+    let animationFrame = 0;
     const update = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => {
+      animationFrame = requestAnimationFrame(() => {
         const available = root.offsetHeight - window.innerHeight;
         const progress = motionQuery.matches ? 0 : available > 0 ? Math.max(0, Math.min(4, -root.getBoundingClientRect().top / available * 4)) : 0;
         progressRef.current = progress;
@@ -46,20 +47,21 @@ export default function HomeWalkthrough() {
         ticking = false;
       });
     };
+    const updateMotionPreference = () => { setReduced(motionQuery.matches); update(); };
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    motionQuery.addEventListener('change', update);
-    return () => { observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); motionQuery.removeEventListener('change', update); viewportQuery.removeEventListener('change', setViewport); };
+    motionQuery.addEventListener('change', updateMotionPreference);
+    return () => { observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); motionQuery.removeEventListener('change', updateMotionPreference); viewportQuery.removeEventListener('change', setViewport); cancelAnimationFrame(animationFrame); };
   }, []);
 
   return <>
     <section className="cinema-hero" aria-labelledby="home-title">
       <div className="hero-light" aria-hidden="true" />
-      <img className="cinema-image" src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2200&q=82" alt="An event hall prepared for a celebration" fetchPriority="high" />
+      <img className="cinema-image" src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2200&q=82" alt="Concept photograph of an event hall prepared for a celebration; not a photograph of MunaK" fetchPriority="high" />
       <div className="cinema-shade" />
       <div className="cinema-copy"><p className="cinema-eyebrow">MunaK Event Centre · Ablekuma New Town, Accra</p><h1 id="home-title"><span>Watch the hall</span><span>set itself <em>up.</em></span></h1><p className="cinema-deck">One welcoming space. A hundred ways to bring people together.</p><div className="cinema-actions"><a className="button button-light" href="/booking">Book Now <span aria-hidden="true">↗</span></a><a className="cinema-tour" href="#transformation">See the hall transform <span aria-hidden="true">↓</span></a></div></div>
-      <span className="cinema-index">A PLACE FOR YOUR NEXT GATHERING</span>
+      <span className="cinema-index">A PLACE FOR YOUR NEXT GATHERING</span><span className="cinema-disclaimer">Illustrative event setup · not a photograph of MunaK</span>
     </section>
     <section className={`transformation transform-scene-${scene}`} style={{ '--scene-bg': scenes[scene].background }} id="transformation" ref={transformRef} aria-label="Explore five event hall setups">
       <div className="transform-sticky">

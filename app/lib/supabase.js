@@ -14,17 +14,45 @@ export function getSupabase() {
 }
 
 const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+const protectedApiPath = (path) => ['/api/admin/', '/api/bookings', '/api/my/', '/api/event-requests'].some((prefix) => path.startsWith(prefix));
+
 export async function apiRequest(path, options = {}) {
   const headers = new Headers(options.headers || {});
   if (options.body !== undefined) headers.set('content-type', 'application/json');
+  const requiresSession = protectedApiPath(path);
+  let auth;
   try {
-    const { data: { session } } = await getSupabase().auth.getSession();
+    auth = getSupabase().auth;
+    const { data, error } = await auth.getSession();
+    if (error) throw error;
+    const session = data.session;
     if (session?.access_token) headers.set('authorization', `Bearer ${session.access_token}`);
   } catch (error) {
-    if (path.startsWith('/api/admin') || path.startsWith('/api/bookings') || path.startsWith('/api/my') || path.startsWith('/api/event-requests')) throw error;
+    if (requiresSession) throw error;
   }
-  const response = await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+  let response = await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' });
+  if (response.status === 401 && requiresSession && auth) {
+    const { data, error } = await auth.refreshSession();
+    if (error || !data?.session?.access_token) {
+      const { error: clearError } = await auth.signOut({ scope: 'local' });
+      if (clearError) throw new Error(`Your session expired. Please sign in again. ${clearError.message}`);
+      throw new Error('Your session expired. Please sign in again.');
+    }
+    headers.set('authorization', `Bearer ${data.session.access_token}`);
+    response = await fetch(`${apiBase}${path}`, { ...options, headers, cache: 'no-store' });
+    if (response.status === 401) {
+      const { error: clearError } = await auth.signOut({ scope: 'local' });
+      if (clearError) throw new Error(`Your session is no longer valid. Please sign in again. ${clearError.message}`);
+    }
+  }
+  const responseText = await response.text();
+  let result;
+  try { result = JSON.parse(responseText); }
+  catch {
+    if (response.ok) throw new Error('The service returned an unreadable response. Please try again.');
+    result = { error: responseText.trim() };
+  }
+  if (!response.ok) throw new Error(result?.error || result?.message || 'The request could not be completed.');
+  if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('The service returned an invalid response. Please try again.');
   return result;
 }

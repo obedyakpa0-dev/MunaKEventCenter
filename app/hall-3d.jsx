@@ -21,39 +21,43 @@ const scenes = [
   { name:'Funeral reception', line:'Quiet rows and a simple memorial table leave room to gather.', type:'Funeral reception', background:'#202421', light:'#e1e6dc', accent:'#a8b1a2' },
 ];
 
+const sceneLights = scenes.map(({ light }) => new THREE.Color(light));
+const sceneBackgrounds = scenes.map(({ background }) => new THREE.Color(background));
+
+function chairPointsFor(layout) {
+  const points = [];
+  const mode = layout.chairs;
+  layout.tables.slice(0, layout.count).forEach(([x, z], ti) => {
+    const seats = mode === 'round' ? (ti < 6 ? 6 : 4) : mode === 'crowd' ? (ti < 3 ? 3 : 0) : 5;
+    for (let k = 0; k < seats; k++) {
+      let angle, px, pz;
+      if (mode === 'round') { angle = k * Math.PI * 2 / seats; px = x + Math.cos(angle) * 1.1; pz = z + Math.sin(angle) * .7; }
+      else if (mode === 'rows') { angle = 0; px = x + (k - 2) * .34; pz = z + 1.15; }
+      else { angle = (k % 3 - 1) * .42; px = x + (k % 3 - 1) * .38; pz = z + 1.2 + Math.floor(k / 3) * .4; }
+      points.push([px, pz, angle]);
+    }
+  });
+  while (points.length < 48) {
+    const n = points.length;
+    if (mode === 'crowd') points.push([n % 2 ? 5.15 : -5.15, -3.7 + Math.floor(n / 2) * .34, 0]);
+    else points.push([-5.1 + (n % 12) * .92, 5.1 + Math.floor(n / 12) * .38, 0]);
+  }
+  return points.slice(0, 48);
+}
+
 function ChairInstances({ progressRef }) {
   const seats = useRef(); const backs = useRef(); const legs = useRef();
   const temp = useMemo(() => new THREE.Object3D(), []);
+  const pointsByLayout = useMemo(() => layouts.map(chairPointsFor), []);
   useFrame((state, delta) => {
     const p = progressRef.current;
     const scene = Math.min(4, Math.floor(p)); const blend = p - scene;
     const next = Math.min(4, scene + 1);
-    const chairPoints = (layout) => {
-      const points = [];
-      const mode = layout.chairs;
-      layout.tables.slice(0,layout.count).forEach(([x,z,active], ti) => {
-        const seats = mode === 'round' ? (ti < 6 ? 6 : 4) : mode === 'crowd' ? (ti < 3 ? 3 : 0) : 5;
-        for (let k=0;k<seats;k++) {
-          let angle, px, pz;
-          if (mode === 'round') { angle = k*Math.PI*2/seats; px=x+Math.cos(angle)*1.1; pz=z+Math.sin(angle)*.7; }
-          else if (mode === 'rows') { angle=0; px=x+(k-2)*.34; pz=z+1.15; }
-          else { angle=(k%3-1)*.42; px=x+(k%3-1)*.38; pz=z+1.2+Math.floor(k/3)*.4; }
-          points.push([px,pz,angle]);
-        }
-      });
-      while(points.length<48) {
-        const n=points.length;
-        if(mode==='crowd') points.push([n%2?5.15:-5.15,-3.7+Math.floor(n/2)*.34,0]);
-        else points.push([-5.1+(n%12)*.92,5.1+Math.floor(n/12)*.38,0]);
-      }
-      return points.slice(0,48);
-    };
-    const a=chairPoints(layouts[scene]), b=chairPoints(layouts[next]);
+    const a = pointsByLayout[scene], b = pointsByLayout[next];
     const put=(mesh, count, part)=> {
       if(!mesh.current) return;
       for(let i=0;i<count;i++) {
         const [ax,az,ar]=a[i], [bx,bz,br]=b[i];
-        const t=THREE.MathUtils.damp(0,1,6,delta); // stable frame-rate independent easing
         const lag=(i%8)*.018; const mix=THREE.MathUtils.clamp(blend-lag,0,1); const eased=mix*mix*(3-2*mix);
         const x=THREE.MathUtils.lerp(ax,bx,eased), z=THREE.MathUtils.lerp(az,bz,eased), r=THREE.MathUtils.lerp(ar,br,eased);
         const isCrowd=layouts[scene].chairs==='crowd' && i<12;
@@ -76,6 +80,9 @@ function ChairInstances({ progressRef }) {
 function Hall({ progressRef, mobile }) {
   const cameraTarget=useRef(); const tableRefs=useRef([]); const stage=useRef(); const light=useRef(); const candles=useRef(); const sceneProps=useRef([]); const balloons=useRef(); const spotlights=useRef([]); const damped=useRef(0); const crowd=useRef(); const heads=useRef();
   const temp=useMemo(()=>new THREE.Object3D(),[]);
+  const cameraPosition=useMemo(()=>new THREE.Vector3(),[]);
+  const colorTarget=useMemo(()=>new THREE.Color(),[]);
+  const crowdMeshes=[crowd,heads];
   const boards=useMemo(()=>Array.from({length:24},(_,i)=>i-12),[]);
   useFrame((state,delta)=>{
     damped.current=THREE.MathUtils.damp(damped.current,progressRef.current,3.8,delta);
@@ -83,7 +90,8 @@ function Hall({ progressRef, mobile }) {
     if(cameraTarget.current){
       const radius=12.3-1.15*Math.sin((p/4)*Math.PI);
       const angle=.26+Math.sin(p*Math.PI/4)*.16;
-      cameraTarget.current.position.lerp(new THREE.Vector3(Math.sin(angle)*radius,6.5+Math.cos(p*.5)*.45,Math.cos(angle)*radius),1-Math.exp(-delta*1.5));
+      cameraPosition.set(Math.sin(angle)*radius,6.5+Math.cos(p*.5)*.45,Math.cos(angle)*radius);
+      cameraTarget.current.position.lerp(cameraPosition,1-Math.exp(-delta*1.5));
       cameraTarget.current.lookAt(0,.2,0);
     }
     tableRefs.current.forEach((group,i)=>{
@@ -98,10 +106,10 @@ function Hall({ progressRef, mobile }) {
     sceneProps.current.forEach((group,i)=>{ if(group){const a=scene===i?1:0,b=next===i?1:0;group.scale.y=THREE.MathUtils.damp(group.scale.y,THREE.MathUtils.lerp(a,b,blend),5,delta);} });
     if(balloons.current) balloons.current.position.y=2.8+Math.sin(state.clock.elapsedTime*.7)*.12;
     spotlights.current.forEach((spot,i)=>{if(spot)spot.position.x=(i?3.5:-3.5)+Math.sin(state.clock.elapsedTime*.45+i)*.65;});
-    [crowd,heads].forEach((meshRef,part)=>{if(!meshRef.current)return;for(let i=0;i<36;i++){const col=i%9,row=Math.floor(i/9),x=(col-4)*.65,z=.2+row*.72;temp.position.set(x,part?.98:.42,z);temp.rotation.set(0,0,0);temp.scale.set(part?.26:.24,part?.28:.72,part?.26:.24);temp.updateMatrix();meshRef.current.setMatrixAt(i,temp.matrix);}meshRef.current.instanceMatrix.needsUpdate=true;});
-    if(light.current){ const c=new THREE.Color(scenes[scene].light).lerp(new THREE.Color(scenes[next].light),blend); light.current.color.lerp(c,1-Math.exp(-delta*2)); light.current.intensity=1.5+Math.sin(state.clock.elapsedTime*1.7)*.035; }
+    for(let part=0;part<crowdMeshes.length;part++){const meshRef=crowdMeshes[part];if(!meshRef.current)continue;for(let i=0;i<36;i++){const col=i%9,row=Math.floor(i/9),x=(col-4)*.65,z=.2+row*.72;temp.position.set(x,part?.98:.42,z);temp.rotation.set(0,0,0);temp.scale.set(part?.26:.24,part?.28:.72,part?.26:.24);temp.updateMatrix();meshRef.current.setMatrixAt(i,temp.matrix);}meshRef.current.instanceMatrix.needsUpdate=true;}
+    if(light.current){ colorTarget.copy(sceneLights[scene]).lerp(sceneLights[next],blend); light.current.color.lerp(colorTarget,1-Math.exp(-delta*2)); light.current.intensity=1.5+Math.sin(state.clock.elapsedTime*1.7)*.035; }
     if(candles.current) candles.current.intensity=1.1+Math.sin(state.clock.elapsedTime*5.4)*.12;
-    if(state.scene.background?.isColor) state.scene.background.lerp(new THREE.Color(scenes[scene].background).lerp(new THREE.Color(scenes[next].background),blend),1-Math.exp(-delta*1.8));
+    if(state.scene.background?.isColor){ colorTarget.copy(sceneBackgrounds[scene]).lerp(sceneBackgrounds[next],blend); state.scene.background.lerp(colorTarget,1-Math.exp(-delta*1.8)); }
   });
   const plankTexture=useMemo(()=>{
     const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;

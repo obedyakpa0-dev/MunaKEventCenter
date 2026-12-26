@@ -48,7 +48,13 @@ app.get('/api/tickets/:id', endpoint(async (req, res) => {
   return res.json({ ticket: data });
 }));
 
-app.post('/api/events/:id/tickets', endpoint(async (req, res) => {
+app.post('/api/events/:id/tickets', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_req, res) => res.status(429).json({ error: 'Too many ticket requests. Please wait before trying again.' }),
+}), endpoint(async (req, res) => {
   if (!supabaseReady) return unavailable(res);
   const { ticketTypeId, name, email } = req.body || {};
   if (typeof ticketTypeId !== 'string' || typeof name !== 'string' || name.trim().length < 2 || name.length > 120 || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
@@ -226,22 +232,23 @@ app.post('/api/admin/check-in', requireAdmin, endpoint(async (req, res) => {
 app.patch('/api/admin/event-requests/:id/status', requireAdmin, endpoint(async (req, res) => {
   const { status } = req.body || {};
   if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Status must be approved or rejected.' });
-  const { data: request, error } = await supabase.from('event_requests').update({ status, reviewed_by: req.user.id }).eq('id', req.params.id).eq('status', 'pending').select('*').maybeSingle();
-  if (error) return databaseError(res, error);
-  if (!request) return res.status(404).json({ error: 'Pending event request not found.' });
-  if (status === 'approved') {
-    const { data: booking } = await supabase.from('bookings').select('space_id').eq('id', request.booking_id).maybeSingle();
-    const { data: event, error: eventError } = await supabase.from('events').insert({ title: request.title, event_date: request.event_date, space_id: booking?.space_id || null, description: request.description, is_public: true, created_by: req.user.id }).select('id').single();
-    if (eventError) return databaseError(res, eventError);
-    const { error: typeError } = await supabase.from('ticket_types').insert({ event_id: event.id, name: 'General entry', price: 0, capacity: 80 });
-    if (typeError) return databaseError(res, typeError);
+  const { data: request, error } = await supabase.rpc('review_event_request', {
+    p_event_request_id: req.params.id,
+    p_status: status,
+    p_reviewed_by: req.user.id,
+  });
+  if (error) {
+    if (error.code === 'P0001') return res.status(404).json({ error: error.message });
+    return databaseError(res, error);
   }
   return res.json({ eventRequest: request });
 }));
 
 app.use((error, _req, res, _next) => {
-  console.error('API request failed', error.message);
-  res.status(400).json({ error: 'Invalid request.' });
+  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 500;
+  console.error('API request failed', status, error.message);
+  const message = status === 400 ? 'Invalid request.' : status === 413 ? 'Request body is too large.' : 'The service could not complete this request. Please try again shortly.';
+  res.status(status).json({ error: message });
 });
 app.listen(port, () => console.log(`MunaK API listening on ${port}; Supabase configured: ${supabaseReady}`));
 

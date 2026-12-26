@@ -17,7 +17,7 @@ The Express API in `api/` uses a server-only Supabase service role client. Keep 
    where id = (select id from auth.users where email = 'manager@example.com');
    ```
 
-7. Apply any later migration files in order, including `supabase/migrations/202612230002_ticket_operations.sql`.
+7. Apply any later migration files in order, including `supabase/migrations/202612230002_ticket_operations.sql`, `supabase/migrations/202612260001_atomic_event_request_review.sql`, and `supabase/migrations/202612260002_customer_booking_cancel_guard.sql`.
 8. Start the API from the project root with `npm run api:dev`, and start Next.js with `npm run dev` in another terminal.
 9. Check `http://localhost:4000/health`. `databaseReady` becomes `true` after credentials are valid and the migration has run.
 
@@ -51,6 +51,6 @@ Authenticated routes expect `Authorization: Bearer <Supabase access token>`. Adm
 
 ## Database modules
 
-The migration creates profiles and roles, venue spaces, bookings, date overrides, enquiries, public events, ticket types and tickets, payment records, and customer event requests. RLS policies protect direct Supabase access; API admin routes also verify the user's Supabase Auth token and profile role. Booking inserts go through a database function so capacity and date checks happen atomically.
+The migrations create profiles and roles, venue spaces, bookings, date overrides, enquiries, public events, ticket types and tickets, payment records, and customer event requests. RLS policies protect direct Supabase access; API admin routes also verify the user's Supabase Auth token and profile role. Booking creation, ticket operations, and event-request approval use database functions so their related capacity checks or record changes happen atomically. A booking trigger also restricts customer updates to cancellation only.
 
 The customer, admin, public event, and ticket screens use Supabase Auth and these API routes. Frontend sign-in uses the public anon key; the API keeps the service role key server-side.
