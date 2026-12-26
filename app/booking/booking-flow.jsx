@@ -69,7 +69,7 @@ function AuthForm({ admin = false, sessionError = '' }) {
     } catch (reason) { setFeedback({ type: 'error', message: authErrorMessage(reason, mode) }); }
     finally { setBusy(false); }
   }
-  return <form className={`${admin ? 'admin-auth-form' : 'panel'} form`} onSubmit={submit} onChange={() => feedback?.type === 'error' && setFeedback(null)} aria-busy={busy}>
+  return <form className={`panel form${admin ? ' admin-auth-form' : ''}`} onSubmit={submit} onChange={() => feedback?.type === 'error' && setFeedback(null)} aria-busy={busy}>
     <p className="eyebrow">{admin ? 'Venue management' : 'Customer account'}</p>
     <h2 id={admin ? 'workspace-auth-title' : undefined}>{mode === 'signin' ? 'Sign in to ' : 'Create your '}<em>{admin ? 'the workspace.' : 'your account.'}</em></h2>
     {sessionError && <Feedback type="error" message={sessionError} />}
@@ -329,16 +329,12 @@ export function AdminApp() {
     else await reviewRequest(confirmation.id, confirmation.status);
   }
   if (!ready) return <section className="admin-login admin-login-state"><LoadingState label="Checking your account…" /></section>;
-  if (!user) return <section className="admin-login" aria-labelledby="admin-login-title">
-    <div className="admin-login-intro">
-      <a className="admin-login-brand" href="/" aria-label="MunaK Event Centre home"><span className="admin-brand-mark">M</span><span><b>MunaK</b><small>EVENT CENTRE</small></span></a>
-      <div><p className="eyebrow">Venue management</p><h1 id="admin-login-title">A clearer view of <em>what’s next.</em></h1><p>Review booking requests, event dates and venue activity in one focused workspace.</p></div>
-      <a className="admin-login-return" href="/">← Back to MunaK Event Centre</a>
-    </div>
-    <div className="admin-login-form-area">
-      {feedback && <Feedback type={feedback.type} message={feedback.message} />}
+  if (!user) return <section className="section admin-login">
+    <div className="admin-login-heading"><p className="eyebrow"><span />Venue management</p><h1>A clearer view of <em>what’s next.</em></h1><p className="lead">Use your management account to review bookings, event dates and venue activity.</p></div>
+    {feedback && <Feedback type={feedback.type} message={feedback.message} />}
+    <div className="portal-columns admin-login-columns">
       <AuthForm admin sessionError={sessionError} />
-      <p className="admin-login-note">This workspace is for authorized venue managers.</p>
+      <aside className="panel"><p className="eyebrow">Looking to book?</p><h2>Plan your <em>event.</em></h2><p>Use the customer booking portal to request a venue space and follow your booking status.</p><a className="button button-outline" href="/booking">Go to booking ↗</a></aside>
     </div>
   </section>;
   if (loading && !data) return <section className="admin-login admin-login-state"><LoadingState label="Loading venue workspace…" /></section>;
