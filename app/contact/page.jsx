@@ -30,10 +30,15 @@ export default function Contact() {
         <a className="button button-dark" href={googleMap} target="_blank" rel="noreferrer">Open venue in Google Maps ↗</a>
       </div>
       <div className="map-panel">
-        <iframe className="contact-map" title="Google Maps location for MunaK Event Centre" src={`${googleMap}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
+        <div className="map-embed">
+          <iframe className="contact-map" title="Google Maps location for MunaK Event Centre" src={`${googleMap}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
+          <span className="map-location-tag"><i aria-hidden="true"/> Venue location</span>
+        </div>
         <div className="map-caption">
-          <b>MunaK Event Centre</b>
-          <p>Ablekuma Abase Rd, Ablekuma New Town, Accra</p>
+          <div className="map-caption-info">
+            <span className="map-caption-mark" aria-hidden="true">M</span>
+            <div><b>MunaK Event Centre</b><p>Ablekuma Abase Rd, Ablekuma New Town, Accra</p></div>
+          </div>
           <a href={yandexListing} target="_blank" rel="noreferrer">View venue listing on Yandex Maps ↗</a>
         </div>
       </div>

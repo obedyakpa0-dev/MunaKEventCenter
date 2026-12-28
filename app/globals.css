@@ -1828,3 +1828,173 @@ input:disabled,select:disabled,textarea:disabled { cursor:not-allowed; backgroun
   .inline-feedback { align-items:stretch; flex-direction:column; }
   .admin-page-actions { margin-top:12px; }
 }
+
+/* Venue map cards */
+.map-panel,
+.home-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d9ddd4;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 54px rgba(27, 43, 32, .11);
+}
+.map-embed {
+  position: relative;
+  overflow: hidden;
+  background: #e6e8df;
+}
+.contact-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 34vw, 410px);
+  border: 0;
+}
+.map-location-tag,
+.home-map::before {
+  position: absolute;
+  z-index: 1;
+  top: 17px;
+  left: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .78);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 5px 18px rgba(25, 35, 28, .13);
+  color: #263b2d;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.map-location-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b08b4c;
+  box-shadow: 0 0 0 4px rgba(176, 139, 76, .15);
+}
+.home-map {
+  min-height: 340px;
+}
+.home-map::before {
+  content: "Venue location";
+}
+.home-map::after {
+  content: "MunaK Event Centre\A Ablekuma Abase Rd · Accra";
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  padding: 15px 17px;
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 8px 24px rgba(25, 35, 28, .12);
+  color: #263b2d;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.home-map iframe {
+  display: block;
+  width: 100%;
+  height: 340px;
+  border: 0;
+}
+.map-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  text-align: left;
+}
+.map-caption-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.map-caption-mark {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e9eee7;
+  color: #284431;
+  font: italic 21px/1 var(--serif);
+}
+.map-caption-info b {
+  display: block;
+  color: #23382a;
+  font-size: 14px;
+}
+.map-caption-info p {
+  margin: 4px 0 0;
+  color: #68736a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.map-caption > a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d9e0d8;
+  border-radius: 999px;
+  background: #f7f8f5;
+  color: #284431;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.map-caption > a:hover {
+  transform: translateY(-1px);
+  border-color: #b9c9b7;
+  background: #edf2eb;
+}
+.home-directions-link {
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .map-panel,
+  .home-map {
+    border-radius: 17px;
+  }
+  .contact-map {
+    height: 285px;
+  }
+  .home-map,
+  .home-map iframe {
+    min-height: 300px;
+    height: 300px;
+  }
+  .map-caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    padding: 15px;
+  }
+  .map-caption > a {
+    margin-left: 54px;
+  }
+  .home-map::after {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    font-size: 12px;
+  }
+}
